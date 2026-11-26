@@ -30,4 +30,24 @@ docker compose exec -T app python -m coldroute.delivery evaluate --capacity 3
 docker compose exec -T app pytest -q
 ```
 
+## 承运商赔付判分凭证
+
+在索赔工作台点击「重算索赔」时，会从证据送审结果为每个「运单 × 承运商」生成判分凭证；也可指定承运商单独获取：
+
+```sh
+curl -s "http://127.0.0.1:18213/api/voucher/CL-3403/%E6%BB%A8%E6%B8%AF%E5%86%B7%E9%93%BE"
+curl -s -X POST http://127.0.0.1:18213/api/voucher \
+  -H 'Content-Type: application/json' \
+  -d '{"waybill":"CL-3403","carrier":"滨港冷链"}'
+python -m coldroute.delivery evaluate --waybill CL-3403 --carrier 滨港冷链
+```
+
+出具规则（实现见 `src/coldroute/carrier_dossier/voucher.py`）：
+
+- 四维温偏特征只用指定承运商自己的承运段重算；本方盲区时长仍留在应覆盖时长分母中（覆盖率 `< 0.72` 为本方拒评）。
+- 整票因缺证或分布外（距离 `> 3.2`）被拒评时，即使本方段可评分也不给概率。
+- 整票校准概率与本方段校准概率，只有在**未取整原值逐位相等**时才出具可复现概率；本方拒评或原值不一致一律出具「待复核」凭证。
+- 凭证只含本方承运段、本方特征与冻结模型参数，可由 `reproduce_probability` 独立复算；不含他方读数/特征，也不含历史结案样本。内部整票判分保持不变。
+
+
 数据和模型约定见 [业务契约](docs/SPEC.md)。模块、例外规则与验证入口见 [业务深度](docs/DEPTH.md)。

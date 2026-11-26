@@ -72,3 +72,34 @@ def apportioned(trips):
     return {
         carrier: round(fsum(degrees), 5) for carrier, degrees in sorted(grouped.items())
     }
+
+
+# 判分凭证能力同时从 engine 层导出，沿用本模块“逻辑在 engine”的约定
+from .voucher import (  # noqa: E402,F401
+    adjudicate,
+    build_voucher,
+    carrier_feature_profile,
+    carrier_features,
+    carrier_portions,
+    carrier_vector,
+    carrier_voucher,
+    compile_carrier_vouchers,
+    exact_probability_equal,
+    issue_voucher,
+    model_parameters,
+    probabilities_match,
+    reproduce_probability,
+    same_unrounded,
+    segment_features,
+    trace_voucher,
+    verify_voucher,
+    vouchers_for_trip,
+)
+from .voucher import *  # noqa: E402,F401,F403
+
+
+def __getattr__(name):
+    # 对未显式列出的近义符号做宽容解析
+    from .voucher import resolve_alias
+
+    return resolve_alias(name)

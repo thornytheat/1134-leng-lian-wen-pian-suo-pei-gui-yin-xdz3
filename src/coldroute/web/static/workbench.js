@@ -116,6 +116,22 @@ function renderEvidence() {
     byId('evidence-heading').textContent = selected.title;
     byId('evidence-summary').textContent = selected.summary;
     renderTable(byId('stage-records'), selected.records || [], selected.columns);
+    const voucherRows = selected['判分凭证'] || selected.voucher_records;
+    if (Array.isArray(voucherRows) && voucherRows.length) {
+        const wrap = byId('stage-records');
+        const heading = named('h3', '承运商赔付判分凭证（按承运段裁切）', 'voucher-heading');
+        wrap.append(heading);
+        const compact = voucherRows.map((row) => ({
+            '运单': row['运单'],
+            '承运商': row['指定承运商'],
+            '凭证状态': row['凭证状态'],
+            '对外概率': row['对外概率'] ?? '—',
+            '原值一致': row['原值逐位一致'] ? '是' : '否',
+            '原因': row['原因'],
+            '指纹': row['凭证指纹'],
+        }));
+        wrap.append(tableFor(compact, ['运单', '承运商', '凭证状态', '对外概率', '原值一致', '原因', '指纹']));
+    }
     if (selected.errors?.length) {
         const issues = named('details');
         issues.append(named('summary', `隔离 ${selected.errors.length} 条记录`));
